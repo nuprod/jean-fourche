@@ -41,15 +41,45 @@ class SaleOrder(models.Model):
                     "Échec de la recherche des points relais Chronopost pour l'identifiant "
                     "%(relay_id)s : %(error)s"
                 ) % {'relay_id': relay_id, 'error': ex})
+                order._mark_shipping_address_as_pickup_point(relay_id)
                 continue
 
             point = order.chronopost_pickup_point_ids.filtered(
                 lambda p: p.point_identifier == relay_id
-            )
+            )[:1]
+            order._mark_shipping_address_as_pickup_point(point.name or relay_id)
             if point:
-                point[0].set_location()
+                point.set_location()
             else:
                 order.message_post(body=_(
                     "Le point relais Chronopost %s (reçu de Shopify) n'a pas été retrouvé parmi "
                     "les points relais disponibles pour l'adresse de livraison de cette commande."
                 ) % relay_id)
+
+    def _mark_shipping_address_as_pickup_point(self, point_label):
+        """
+        Make the delivery address created by the connector for a pickup point recognizable:
+        rename it "<name> - Point relais <pickup point>" and flag it, so that it can be
+        archived once the order is shipped (see `stock.picking._action_done`).
+        """
+        self.ensure_one()
+        partner = self.partner_shipping_id
+        if not partner or partner.is_pickup_point_address:
+            return
+
+        # Never rename the customer itself: only a separate delivery contact.
+        if not partner.parent_id or partner == self.partner_id:
+            self.message_post(body=_(
+                "L'adresse de livraison (%s) est celle du client lui-même : elle n'a pas été "
+                "renommée en adresse de point relais."
+            ) % partner.display_name)
+            return
+
+        partner.sudo().write({
+            'name': _("%(name)s - Point relais %(point)s") % {
+                'name': partner.name,
+                'point': (point_label or '').strip(),
+            },
+            'is_pickup_point_address': True,
+            'pickup_point_recipient_name': partner.name,
+        })

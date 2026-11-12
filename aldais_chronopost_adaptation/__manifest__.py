@@ -19,7 +19,7 @@
     """,
     'author': 'Aldais',
     'category': 'Custom',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.1.0',
     'depends': ['chronopost_shipping_integration'],
     'data': [
         'security/ir.model.access.csv',
