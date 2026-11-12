@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_pickup_point" model="ir.ui.view">
+        <field name="name">res.partner.form.pickup.point</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="is_pickup_point_address"/>
+                <field name="pickup_point_recipient_name" invisible="not is_pickup_point_address"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
