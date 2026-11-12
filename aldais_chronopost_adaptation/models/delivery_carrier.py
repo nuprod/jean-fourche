@@ -142,6 +142,7 @@ class DeliveryCarrier(models.Model):
         code = self.chronopost_product_code
         shipper = picking.picking_type_id.warehouse_id.partner_id
         customer = picking.partner_id
+        customer_name = customer._get_chronopost_contact_name()
         point = picking.sale_id and picking.sale_id.chronopost_set_pickup_point_id
         if not point:
             raise ValidationError(_(
@@ -183,17 +184,17 @@ class DeliveryCarrier(models.Model):
             "customer": {
                 "customerAdress1": customer.street, "customerAdress2": customer.street2,
                 "customerCity": customer.city, "customerCivility": "M",
-                "customerContactName": customer.name, "customerCountry": customer.country_id.code,
+                "customerContactName": customer_name, "customerCountry": customer.country_id.code,
                 "customerCountryName": customer.country_id.name, "customerEmail": customer.email,
-                "customerMobilePhone": customer.mobile, "customerName": customer.name,
+                "customerMobilePhone": customer.mobile, "customerName": customer_name,
                 "customerPhone": customer.phone, "customerPreAlert": "0",
                 "customerZipCode": customer.zip, "printAsSender": "N",
             },
             "recipient": {
-                "recipientName": point.name, "recipientName2": customer.name,
+                "recipientName": point.name, "recipientName2": customer_name,
                 "recipientAdress1": point.street, "recipientAdress2": point.street2,
                 "recipientZipCode": point.zip, "recipientCity": point.city,
-                "recipientCountry": point.country_id.code, "recipientContactName": customer.name,
+                "recipientCountry": point.country_id.code, "recipientContactName": customer_name,
                 "recipientEmail": customer.email, "recipientPhone": customer.phone,
                 "recipientMobilePhone": customer.mobile, "recipientPreAlert": "0",
                 "recipientType": self._chronopost_2shop_recipient_type(code),
