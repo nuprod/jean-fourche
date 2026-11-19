@@ -95,15 +95,26 @@ class MrpProduction(models.Model):
         if not serial:
             raise UserError(_("Le numéro de série de %s est obligatoire.",
                               ', '.join(products.mapped('display_name'))))
-        lot = self.env['stock.lot'].search([('name', '=', serial), ('product_id', 'in', products.ids)], limit=1)
-        quant = lot and self.env['stock.quant'].search([
-            ('lot_id', '=', lot.id),
+        # N° exact, ou le même n° saisi chez JF avec des espaces autour (cas réel).
+        lots = self.env['stock.lot'].search([
+            ('name', 'ilike', serial), ('product_id', 'in', products.ids),
+        ]).filtered(lambda l: l.name.strip() == serial)
+        quants = self.env['stock.quant'].search([
+            ('lot_id', 'in', lots.ids),
             ('location_id', 'child_of', self.location_src_id.id),
             ('quantity', '>', 0),
-        ], limit=1)
+        ])
+        quant = quants.filtered(lambda q: q.lot_id.name == serial)[:1] or quants[:1]
+        lot = quant.lot_id
+        if not lots:
+            raise UserError(_("Numéro de série du produit %(product)s indisponible : %(sn)s "
+                              "(inconnu)", product=', '.join(products.mapped('display_name')),
+                              sn=serial))
         if not quant:
-            raise UserError(_("Numéro de série du produit %(product)s indisponible : %(sn)s",
-                              product=', '.join(products.mapped('display_name')), sn=serial))
+            raise UserError(_("Numéro de série du produit %(product)s indisponible : %(sn)s "
+                              "(pas en stock dans %(loc)s)",
+                              product=', '.join(products.mapped('display_name')), sn=serial,
+                              loc=self.location_src_id.display_name))
         if self.env['stock.quant'].search_count([
                 ('lot_id', '=', lot.id), ('location_id.usage', '=', 'production'), ('quantity', '>', 0)]):
             raise UserError(_("Numéro de série du produit %(product)s indisponible : %(sn)s "

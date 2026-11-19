@@ -5,7 +5,7 @@
     'author': "Aldais",
     'website': "https://www.aldais.com",
     'category': 'Manufacturing',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.0.1',
     'depends': ['mrp'],
     'data': [],
     'installable': True,
