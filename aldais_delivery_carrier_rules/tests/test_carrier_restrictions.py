@@ -51,3 +51,18 @@ class TestCarrierRestrictions(TransactionCase):
         wizard = self.env['choose.delivery.carrier'].create(
             {'order_id': order.id, 'carrier_id': self.carrier.id})
         self.assertNotIn(self.carrier, wizard.available_carrier_ids)
+
+    def test_integration_price_from_product_pricelist(self):
+        ship = self.env['product.product'].create(
+            {'name': 'Port Geodis', 'type': 'service', 'list_price': 45.0, 'taxes_id': [(5, 0, 0)]})
+        for delivery_type in ('geodis', 'chronopost_provider'):
+            carrier = self.carrier.copy({'delivery_type': delivery_type, 'product_id': ship.id})
+            order = self._order(self.accessory, 1)
+            order.pricelist_id = self.env['product.pricelist'].create({'name': 'Public'})
+            self.assertEqual(carrier.rate_shipment(order)['price'], 45.0)
+            order.pricelist_id = self.env['product.pricelist'].create({
+                'name': 'Livraison offerte',
+                'item_ids': [(0, 0, {'applied_on': '0_product_variant', 'product_id': ship.id,
+                                     'compute_price': 'percentage', 'percent_price': 100})],
+            })
+            self.assertEqual(carrier.rate_shipment(order)['price'], 0.0)

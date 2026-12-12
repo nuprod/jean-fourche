@@ -52,3 +52,12 @@ class DeliveryCarrier(models.Model):
             if lines.product_id.categ_id & excluded:
                 return False
         return True
+
+    # Tarif Geodis / Chronopost ignoré (tâche #270) : le prix est celui de l'article du
+    # mode dans la liste de prix de la commande, comme un mode à prix fixe. Pas d'appel
+    # au webservice pour le tarif (l'étiquette passe toujours par le transporteur).
+    def geodis_rate_shipment(self, order):
+        return self.fixed_rate_shipment(order)
+
+    def chronopost_provider_rate_shipment(self, order):
+        return self.fixed_rate_shipment(order)
