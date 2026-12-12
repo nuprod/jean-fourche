@@ -1,0 +1,53 @@
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestCarrierRestrictions(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner = cls.env['res.partner'].create({'name': 'Client test'})
+        cls.categ_velo = cls.env['product.category'].create({'name': 'Vélo test'})
+        cls.categ_velo_child = cls.env['product.category'].create(
+            {'name': 'VAE test', 'parent_id': cls.categ_velo.id})
+        cls.categ_other = cls.env['product.category'].create({'name': 'Accessoire test'})
+        cls.accessory = cls.env['product.product'].create(
+            {'name': 'Accessoire', 'type': 'consu', 'weight': 2.5, 'categ_id': cls.categ_other.id})
+        cls.velo = cls.env['product.product'].create(
+            {'name': 'VAE', 'type': 'consu', 'weight': 25, 'categ_id': cls.categ_velo_child.id})
+        ship = cls.env['product.product'].create({'name': 'Port', 'type': 'service'})
+        cls.carrier = cls.env['delivery.carrier'].create(
+            {'name': 'Test', 'delivery_type': 'fixed', 'product_id': ship.id})
+
+    def _order(self, product, qty):
+        return self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [(0, 0, {'product_id': product.id, 'product_uom_qty': qty})],
+        })
+
+    def test_no_restriction(self):
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.velo, 1)))
+
+    def test_weight_bounds(self):
+        self.carrier.write({'x_weight_min': 5, 'x_weight_max': 10})
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.accessory, 2)))  # 5 kg
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.accessory, 3)))   # 7.5 kg
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.accessory, 4)))   # 10 kg
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.accessory, 5)))  # 12.5 kg
+
+    def test_weight_max_zero_is_unlimited(self):
+        self.carrier.write({'x_weight_min': 0, 'x_weight_max': 0})
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.velo, 10)))
+
+    def test_excluded_category_with_children(self):
+        self.carrier.x_excluded_categ_ids = self.categ_velo
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.velo, 1)))
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.accessory, 1)))
+
+    def test_backend_wizard(self):
+        self.carrier.write({'x_weight_max': 5})
+        order = self._order(self.velo, 1)
+        wizard = self.env['choose.delivery.carrier'].create(
+            {'order_id': order.id, 'carrier_id': self.carrier.id})
+        self.assertNotIn(self.carrier, wizard.available_carrier_ids)
