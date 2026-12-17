@@ -66,3 +66,35 @@ class TestCarrierRestrictions(TransactionCase):
                                      'compute_price': 'percentage', 'percent_price': 100})],
             })
             self.assertEqual(carrier.rate_shipment(order)['price'], 0.0)
+
+    def test_categ_rule_min_weight(self):
+        # Règle Geodis MES : « Accessoires » → exclu sous 20 kg (20 kg pile : proposé).
+        self.carrier.x_categ_rule_ids = [(0, 0, {'categ_id': self.categ_other.id, 'weight_min': 20})]
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.accessory, 4)))  # 10 kg
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.accessory, 8)))   # 20 kg
+        # Commande sans article de la catégorie : la règle ne s'applique pas.
+        self.assertTrue(self.carrier._is_available_for_order(self._order(self.velo, 0.2)))     # 5 kg
+
+    def test_categ_rule_children_and_mixed_order(self):
+        # « Vélo test » → 30 kg, sous-catégorie comprise ; commande mixte : contient au moins un.
+        self.carrier.x_categ_rule_ids = [(0, 0, {'categ_id': self.categ_velo.id, 'weight_min': 30})]
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.velo, 1)))  # 25 kg
+        order = self._order(self.velo, 1)
+        order.order_line = [(0, 0, {'product_id': self.accessory.id, 'product_uom_qty': 2})]  # 30 kg
+        self.assertTrue(self.carrier._is_available_for_order(order))
+
+    def test_categ_rule_backend_wizard(self):
+        self.carrier.x_categ_rule_ids = [(0, 0, {'categ_id': self.categ_other.id, 'weight_min': 20})]
+        wizard = self.env['choose.delivery.carrier'].create(
+            {'order_id': self._order(self.accessory, 1).id, 'carrier_id': self.carrier.id})
+        self.assertNotIn(self.carrier, wizard.available_carrier_ids)
+
+    def test_categ_rule_except_categ(self):
+        # Accessoires sous 20 kg exclus, sauf si la commande contient un vélo.
+        self.carrier.x_categ_rule_ids = [(0, 0, {
+            'categ_id': self.categ_other.id, 'weight_min': 20,
+            'except_categ_ids': [(6, 0, self.categ_velo.ids)]})]
+        self.assertFalse(self.carrier._is_available_for_order(self._order(self.accessory, 1)))
+        order = self._order(self.velo, 0.5)  # 12,5 kg, vélo en sous-catégorie
+        order.order_line = [(0, 0, {'product_id': self.accessory.id, 'product_uom_qty': 1})]
+        self.assertTrue(self.carrier._is_available_for_order(order))

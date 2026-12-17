@@ -9,6 +9,10 @@
           (poids max à 0 : pas de limite ; poids min à 0 : une commande de 0 kg passe).
         - Catégories d'exclusion : le mode n'est pas proposé si un article de la
           commande appartient à l'une de ces catégories ou à une sous-catégorie.
+        - Règles par catégorie (catégorie + poids min) : le mode n'est pas proposé si la
+          commande contient un article de la catégorie (sous-catégories comprises) et pèse
+          moins que le poids min, sauf si elle contient un article d'une catégorie
+          d'exception (ex. Geodis MES : Batteries 30 kg et Accessoires 20 kg, sauf Vélo).
 
         Prix des modes Geodis et Chronopost (tâche #270) : le tarif du transporteur est
         ignoré ; le prix est celui de l'article du mode dans la liste de prix de la
@@ -20,9 +24,10 @@
     """,
     'author': 'Aldais',
     'category': 'Custom',
-    'version': '17.0.1.1.0',
+    'version': '17.0.1.3.0',
     'depends': ['delivery', 'website_sale', 'geodis_shipping_integration', 'chronopost_shipping_integration'],
     'data': [
+        'security/ir.model.access.csv',
         'views/delivery_carrier_views.xml',
     ],
     'installable': True,

@@ -26,10 +26,23 @@
                                    options="{'no_create': True}"/>
                         </group>
                     </group>
+                    <separator string="Règles par catégorie"/>
+                    <field name="x_categ_rule_ids">
+                        <tree editable="bottom">
+                            <field name="categ_id" options="{'no_create': True}"/>
+                            <field name="weight_min"/>
+                            <field name="except_categ_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </tree>
+                    </field>
                     <p class="text-muted">
                         Le mode n'est pas proposé si le poids de la commande sort de la tranche,
                         ou si un article de la commande est dans une catégorie d'exclusion
                         (sous-catégories comprises).
+                        Règles par catégorie : si la commande contient un article de la
+                        catégorie (sous-catégories comprises), le mode n'est proposé qu'à
+                        partir du poids indiqué (inclus), sauf si elle contient aussi un
+                        article d'une catégorie d'exception.
                     </p>
                 </page>
             </page>
