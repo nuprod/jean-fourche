@@ -11,12 +11,12 @@
                         <label for="x_weight_min"/>
                         <div class="o_row">
                             <field name="x_weight_min"/>
-                            <span>kg (exclu)</span>
+                            <span>kg</span>
                         </div>
                         <label for="x_weight_max"/>
                         <div class="o_row">
                             <field name="x_weight_max"/>
-                            <span>kg (inclus, 0 = pas de limite)</span>
+                            <span>kg (0 = pas de limite)</span>
                         </div>
                     </group>
                     <p class="text-muted">

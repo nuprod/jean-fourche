@@ -20,7 +20,7 @@ class DeliveryCarrierCategRule(models.Model):
         'product.category', string='Catégorie', required=True, ondelete='cascade',
     )
     weight_min = fields.Float(
-        string='Poids min (kg)', digits='Stock Weight', required=True,
+        string='Exclu en dessous de (kg)', digits='Stock Weight', required=True,
         help="Si la commande contient un article de la catégorie, le mode n'est proposé "
              "qu'à partir de ce poids (inclus).",
     )
