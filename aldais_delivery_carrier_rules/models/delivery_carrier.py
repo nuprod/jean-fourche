@@ -5,13 +5,13 @@ class DeliveryCarrier(models.Model):
     _inherit = 'delivery.carrier'
 
     x_weight_min = fields.Float(
-        string='Proposé au-dessus de',
+        string='Poids min (proposé au-dessus de)',
         digits='Stock Weight',
         help="Le mode n'est proposé que si le poids de la commande est strictement supérieur "
              "à cette valeur (0 : pas de minimum).",
     )
     x_weight_max = fields.Float(
-        string='Proposé jusqu\'à',
+        string='Poids max (proposé jusqu\'à)',
         digits='Stock Weight',
         help="Le mode n'est proposé que si le poids de la commande est inférieur ou égal "
              "à cette valeur (0 : pas de limite).",
