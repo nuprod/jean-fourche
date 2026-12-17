@@ -7,27 +7,31 @@
         <field name="arch" type="xml">
             <page name="destination" position="after">
                 <page string="Restrictions" name="x_restrictions">
-                    <group>
-                        <group string="Poids de la commande">
-                            <label for="x_weight_min"/>
-                            <div class="o_row">
-                                <field name="x_weight_min"/>
-                                <span>kg (exclu)</span>
-                            </div>
-                            <label for="x_weight_max"/>
-                            <div class="o_row">
-                                <field name="x_weight_max"/>
-                                <span>kg (inclus, 0 = pas de limite)</span>
-                            </div>
-                        </group>
-                        <group string="Articles">
-                            <field name="x_excluded_categ_ids"
-                                   widget="many2many_tags"
-                                   options="{'no_create': True}"/>
-                        </group>
+                    <group string="Poids de la commande">
+                        <label for="x_weight_min"/>
+                        <div class="o_row">
+                            <field name="x_weight_min"/>
+                            <span>kg (exclu)</span>
+                        </div>
+                        <label for="x_weight_max"/>
+                        <div class="o_row">
+                            <field name="x_weight_max"/>
+                            <span>kg (inclus, 0 = pas de limite)</span>
+                        </div>
                     </group>
-                    <separator string="Règles par catégorie"/>
-                    <field name="x_categ_rule_ids">
+                    <p class="text-muted">
+                        Le mode n'est proposé que si le poids de la commande est dans cette tranche.
+                    </p>
+                    <separator string="Toujours exclu si la commande contient"/>
+                    <field name="x_excluded_categ_ids" nolabel="1"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                    <p class="text-muted">
+                        Le mode n'est jamais proposé si un article de la commande est dans l'une
+                        de ces catégories (sous-catégories comprises), quel que soit le poids.
+                    </p>
+                    <separator string="Exclu sous un poids si la commande contient"/>
+                    <field name="x_categ_rule_ids" nolabel="1">
                         <tree editable="bottom">
                             <field name="categ_id" options="{'no_create': True}"/>
                             <field name="weight_min"/>
@@ -36,13 +40,10 @@
                         </tree>
                     </field>
                     <p class="text-muted">
-                        Le mode n'est pas proposé si le poids de la commande sort de la tranche,
-                        ou si un article de la commande est dans une catégorie d'exclusion
-                        (sous-catégories comprises).
-                        Règles par catégorie : si la commande contient un article de la
-                        catégorie (sous-catégories comprises), le mode n'est proposé qu'à
-                        partir du poids indiqué (inclus), sauf si elle contient aussi un
-                        article d'une catégorie d'exception.
+                        Si la commande contient un article de la catégorie (sous-catégories
+                        comprises), le mode n'est proposé qu'à partir du poids indiqué (inclus).
+                        La règle ne s'applique pas si la commande contient aussi un article d'une
+                        catégorie de la colonne « Sauf si la commande contient ».
                     </p>
                 </page>
             </page>

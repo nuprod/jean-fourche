@@ -21,14 +21,14 @@ class DeliveryCarrier(models.Model):
         'delivery_carrier_excluded_categ_rel',
         'carrier_id',
         'categ_id',
-        string="Catégories d'exclusion",
+        string='Toujours exclu si la commande contient',
         help="Le mode n'est pas proposé si un article de la commande appartient à l'une de "
              "ces catégories ou à l'une de leurs sous-catégories.",
     )
     x_categ_rule_ids = fields.One2many(
         'delivery.carrier.categ.rule',
         'carrier_id',
-        string='Règles par catégorie',
+        string='Exclu sous un poids si la commande contient',
         help="Le mode n'est pas proposé si la commande contient un article de la catégorie "
              "(sous-catégories comprises) et pèse moins que le poids minimum de la règle, "
              "sauf si elle contient aussi un article d'une catégorie d'exception.",

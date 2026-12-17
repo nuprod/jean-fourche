@@ -24,7 +24,7 @@
     """,
     'author': 'Aldais',
     'category': 'Custom',
-    'version': '17.0.1.3.0',
+    'version': '17.0.1.3.1',
     'depends': ['delivery', 'website_sale', 'geodis_shipping_integration', 'chronopost_shipping_integration'],
     'data': [
         'security/ir.model.access.csv',
